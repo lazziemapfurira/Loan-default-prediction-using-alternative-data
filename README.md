@@ -4,7 +4,7 @@
 ![ML](https://img.shields.io/badge/ML-Binary%20classification-red)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-Predicting whether a loan applicant will default by combining traditional credit data with **behavioural and alternative signals**: instalment payment habits, defaults in the applicant's social circle, regional ratings and how recently personal details changed. The final models are deployed in the **[Default Risk Prediction App](https://github.com/lazziemapfurira/Loan-default-prediction-app)** ([live demo](https://loandefaultalternative.streamlit.app/)).
+Predicting whether a loan applicant will default by combining traditional credit data with **behavioural and alternative signals**: instalment payment habits, defaults in the applicant's social circle, regional ratings and how recently personal details changed. The final models are deployed in the **[Default Risk Prediction App](https://github.com/lazziemapfurira/Loan-default-prediction-app)** ([live demo](https://loan-default-prediction-using-alternative-data.streamlit.app/)).
 
 ## Business problem
 Lenders take on significant risk when they approve loans for applicants with limited credit history. A model that uses alternative data can help them:
