@@ -1,172 +1,55 @@
-![banner](images/Default_Prediction.png)
-Banner [source](https://banner.godori.dev/)
+# Loan Default Prediction using Alternative Data
 
-![Python version](https://img.shields.io/badge/Python%20version-3.10%2B-lightgrey)
-![GitHub last commit](https://img.shields.io/github/last-commit/lazziemapfurira/Loan-default-prediction-using-alternative-data)
-![GitHub repo size](https://img.shields.io/github/repo-size/lazziemapfurira/Loan-default-prediction-using-alternative-data)
-![Type of ML](https://img.shields.io/badge/Type%20of%20ML-Binary%20Classification-red)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![ML](https://img.shields.io/badge/ML-Binary%20classification-red)
 ![License](https://img.shields.io/badge/License-MIT-green)
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/lazziemapfurira/Loan-default-prediction-app/main/streamli_app.py)
-[![Open Source Love](https://badges.frapsoft.com/os/v3/open-source-200x33.png?v=103)](https://github.com/ellerbrock/open-source-badges/)
-Badge [source](https://shields.io/)
 
-# Key findings: 
-
-
-## Authors
-
-- [@lazziemapfurira](https://github.com/lazziemapfurira)
-
-## Table of Contents
-
-  - [People with the highest education level, and who are either husbands or wifes make more money](#people-with-the-highest-education-level-and-who-are-either-husbands-or-wifes-make-more-money)
-  - [Authors](#authors)
-  - [Table of Contents](#table-of-contents)
-  - [Business problem](#business-problem)
-  - [Data source](#data-source)
-  - [Methods](#methods)
-  - [Tech Stack](#tech-stack)
-  - [Quick glance at the results](#quick-glance-at-the-results)
-  - [Lessons learned and recommendation](#lessons-learned-and-recommendation)
-  - [Limitation and what can be improved](#limitation-and-what-can-be-improved)
-  - [Run Locally](#run-locally)
-  - [Explore the notebook](#explore-the-notebook)
-  - [App deployed on Streamlit](#app-deployed-on-streamlit)
-  - [Contribution](#contribution)
-  - [License](#license)
-
-
-
+Predicting whether a loan applicant will default by combining traditional credit data with **behavioural and alternative signals**: instalment payment habits, defaults in the applicant's social circle, regional ratings and how recently personal details changed. The final models are deployed in the **[Default Risk Prediction App](https://github.com/lazziemapfurira/Loan-default-prediction-app)** ([live demo](https://loandefaultalternative.streamlit.app/)).
 
 ## Business problem
-This app predicts the likelihood that a loan applicant will default on their loan. Financial institutions face significant risk when issuing loans, especially without clear insight into a borrower’s credit behaviour. This predictive system helps lenders assess a borrower’s default risk before approving a loan by analysing historical, behavioural, and social economic data. Predicting default probability supports smarter lending decisions minimizing financial losses while promoting responsible lending.
+Lenders take on significant risk when they approve loans for applicants with limited credit history. A model that uses alternative data can help them:
+- assess applicants who would otherwise be declined for lack of a credit file
+- reduce losses from defaults
+- lend responsibly, with an explanation for every decision
 
-## Data source
+## Data
+[Home Credit Default Risk](https://www.kaggle.com/competitions/home-credit-default-risk) (Kaggle): application data plus previous applications and instalment payment history.
 
-- [Kaggle Home Credit Default Risk](https://www.kaggle.com/competitions/home-credit-default-risk)
+## Approach
+1. **Exploratory and bivariate analysis** of default rates across applicant characteristics
+2. **Feature engineering**, including:
+   - *Repayment behaviour*: counts of early, late and partial instalment payments
+   - *Previous applications*: refused and unused offers, requested versus granted credit
+   - *Affordability ratios*: annuity to credit, credit to income, annuity to income, children to income
+   - *Social circle*: defaults observed among the applicant's contacts at 30 and 60 days
+   - *External scores*: mean and weighted external credit-bureau scores
+   - *Stability signals*: years since phone, registration or ID details last changed; region and city ratings
+   - *Combined categories*: gender × suite, education × occupation, relationship × education
+3. **Modelling**: gradient-boosting models compared on ROC AUC
+4. **Explainability**: SHAP values to show which features drive each prediction
+5. **Deployment**: a Streamlit app serving the top two models
 
-## Methods
+## Results
 
-- Bivariate Analysis
-- Exploratory Data Analysis 
-- Feature Engineering 
-- Model Interpretability
-- Model deployment
-## Tech Stack
+| Model | ROC AUC |
+|---|---|
+| **LightGBM** | **0.88** |
+| CatBoost | 0.87 |
+| XGBoost | 0.86 |
 
-- Python (refer to requirement.txt for the packages used in this project)
-- Streamlit (interface for the model)
+LightGBM and XGBoost were selected for deployment. On the hold-out set, LightGBM reached 90.7% accuracy and 89.8% precision on defaulters, catching 51% of actual defaults. Lowering the decision threshold would catch more defaulters at the cost of more false alarms.
 
+<img src="https://raw.githubusercontent.com/lazziemapfurira/Loan-default-prediction-app/master/images/cm.png" width="420" alt="LightGBM confusion matrix">
 
-## Quick glance at the results
+## Tech stack
+Python · pandas · NumPy · LightGBM · XGBoost · CatBoost · SHAP · Matplotlib · Seaborn · Streamlit
 
-Correlation between the features.
+## Limitations and next steps
+- Tune the decision threshold to the lender's relative cost of missed defaults compared with declined good customers.
+- Calibrate probabilities so scores read as expected default rates.
+- Test fairness across gender and age groups before using the model in a real lending process.
 
-![heatmap](assets/heatmap.png)
+## Author
+**Lazarus Mapfurira**: Data Analyst, Harare · [GitHub](https://github.com/lazziemapfurira) · [LinkedIn](https://www.linkedin.com/in/lazarusmapfurira10/)
 
-Confusion matrix of gradrient boosting classifier.
-
-![Confusion matrix](assets/confusion_matrix.png)
-
-ROC curve of gradrient boosting classifier.
-
-![ROC curve](assets/roc.png)
-
-Top 3 models
-
-| Model     	                | AUC 	|
-|-------------------	        |------------------	|
-| LightGBM                  	| 88% 	            |
-| CatBoost    	              | 87% 	            |
-| XGBoost               	    | 86% 	            |
-
-
-- ***The final model used are: LightGBM and XGBoost***
-- ***Metrics used: AUC***
-
-
-
-## Lessons learned and recommendation
-
-
-## Limitation and what can be improved
-
-
-
-
-## Run Locally
-Initialize git
-
-```bash
-git init
-```
-
-
-Clone the project
-
-```bash
-git clone https://github.com/lazziemapfurira/Loan-default-prediction-app.git
-```
-
-enter the project directory
-
-```bash
-cd Credit-card-approval-prediction-classification
-```
-
-Create a conda virtual environment and install all the packages from the environment.yml (recommended)
-
-```bash
-conda env create --prefix <env_name> --file assets/environment.yml
-```
-
-Activate the conda environment
-
-```bash
-conda activate <env_name>
-```
-
-List all the packages installed
-
-```bash
-conda list
-```
-
-Start the streamlit server locally
-
-```bash
-streamlit run cc_approval_pred.py
-```
-If you are having issue with streamlit, please follow [this tutorial on how to set up streamlit](https://docs.streamlit.io/library/get-started/installation)
-
-![Streamlit GIF](assets/gif_streamlit.gif)
-
-## Contribution
-
-Pull requests are welcome! For major changes, please open an issue first to discuss what you would like to change or contribute.
-
-## License
-
-MIT License
-
-Copyright (c) 2025 Lazarus Mapfurira
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-Learn more about [MIT](https://choosealicense.com/licenses/mit/) license
+Licensed under the [MIT License](LICENSE).
